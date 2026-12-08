@@ -69,7 +69,7 @@
     });
   }
 
-  /* ---------- Video lightbox (YouTube) ---------- */
+  /* ---------- Video lightbox (YouTube and self-hosted) ---------- */
   function initVideoLightbox(lenis) {
     var modal = document.getElementById("videoModal");
     var frame = document.getElementById("videoFrame");
@@ -77,11 +77,25 @@
     var lastTrigger = null;
     if (!modal || !frame) return;
 
-    function open(id, isShort, label, trigger) {
+    var file = document.getElementById("videoFile");
+
+    /* Two kinds of film: YouTube embeds (data-yt) and files served from the
+       site itself (data-video) - client ads that are not on YouTube. Only one
+       player is visible at a time; .is-file says which. */
+    function open(id, isShort, label, trigger, src, poster) {
       lastTrigger = trigger || null;
-      frame.src = "https://www.youtube-nocookie.com/embed/" + id +
-        "?autoplay=1&rel=0&modestbranding=1&playsinline=1";
-      frame.title = label || "Video player";
+      var isFile = !!(src && file);
+      modal.classList.toggle("is-file", isFile);
+      if (isFile) {
+        file.poster = poster || "";
+        file.src = src;
+        var p = file.play();
+        if (p && p.catch) p.catch(function () {});
+      } else {
+        frame.src = "https://www.youtube-nocookie.com/embed/" + id +
+          "?autoplay=1&rel=0&modestbranding=1&playsinline=1";
+        frame.title = label || "Video player";
+      }
       modal.classList.toggle("is-short", !!isShort);
       modal.classList.add("is-open");
       modal.setAttribute("aria-hidden", "false");
@@ -94,16 +108,23 @@
       modal.setAttribute("aria-hidden", "true");
       frame.src = "";
       frame.title = "Video player";
+      if (file) {
+        file.pause();
+        file.removeAttribute("src");
+        file.load();
+      }
+      modal.classList.remove("is-file");
       document.body.style.overflow = "";
       if (lenis && lenis.start) lenis.start();
       if (lastTrigger) lastTrigger.focus();
       lastTrigger = null;
     }
 
-    document.querySelectorAll("[data-yt]").forEach(function (el) {
+    document.querySelectorAll("[data-yt], [data-video]").forEach(function (el) {
       function go(e) {
         e.preventDefault();
-        open(el.getAttribute("data-yt"), el.hasAttribute("data-short"), el.getAttribute("aria-label"), el);
+        open(el.getAttribute("data-yt"), el.hasAttribute("data-short"), el.getAttribute("aria-label"), el,
+             el.getAttribute("data-video"), el.getAttribute("data-poster"));
       }
       el.addEventListener("click", go);
       el.addEventListener("keydown", function (e) {

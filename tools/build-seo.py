@@ -144,16 +144,22 @@ def last_commit_date(path):
 
 
 def read_projects(source):
-    pattern = (r'<article class="project[^"]*"[^>]*data-yt="([^"]+)"[\s\S]*?'
+    """Every work card on a page, in page order: YouTube films (data-yt) and
+    films served from the site itself (data-video)."""
+    pattern = (r'<article class="project[^"]*"[^>]*?(data-yt|data-video)="([^"]+)"[\s\S]*?'
                r'<h4 class="project__title">([^<]+)</h4>\s*'
                r'<span class="project__type">([^<]*)</span>')
     projects = []
-    for yt, title, credit in re.findall(pattern, source):
-        projects.append({
-            "id": yt,
+    for kind, ref, title, credit in re.findall(pattern, source):
+        item = {
             "title": html.unescape(title).strip(),
             "credit": html.unescape(credit).strip(),
-        })
+        }
+        if kind == "data-yt":
+            item.update(kind="youtube", id=ref)
+        else:
+            item.update(kind="file", id=Path(ref).stem, src=ref)
+        projects.append(item)
     return projects
 
 
@@ -210,12 +216,27 @@ def video_nodes(cfg, projects):
             "@id": cfg["video_prefix"] + p["id"],
             "name": p["title"],
             "description": f"{p['title']} — {credit}." if credit else p["title"],
-            "thumbnailUrl": [f"https://img.youtube.com/vi/{p['id']}/maxresdefault.jpg"],
-            "embedUrl": f"https://www.youtube.com/embed/{p['id']}",
-            "sameAs": f"https://www.youtube.com/watch?v={p['id']}",
             "inLanguage": cfg["lang"],
             "isFamilyFriendly": True,
         }
+        if p["kind"] == "youtube":
+            node.update({
+                "thumbnailUrl": [f"https://img.youtube.com/vi/{p['id']}/maxresdefault.jpg"],
+                "embedUrl": f"https://www.youtube.com/embed/{p['id']}",
+                "sameAs": f"https://www.youtube.com/watch?v={p['id']}",
+            })
+        else:
+            # Served from the site, so the file itself is the content and the
+            # day it was committed here is when it was published.
+            rel = p["src"].lstrip("/")
+            node.update({
+                "contentUrl": SITE + p["src"],
+                "thumbnailUrl": [SITE + str(Path(p["src"]).with_suffix(".jpg"))],
+                "uploadDate": last_commit_date(rel),
+                "encodingFormat": "video/mp4",
+            })
+        # The RYZE ads stay out of DIRECTED until his role on them is confirmed:
+        # their file names credit other people with the copy and storyboards.
         if p["id"] in DIRECTED:
             node["director"] = {"@id": f"{SITE}/#vlad"}
             node["creator"] = {"@id": f"{SITE}/#vlad"}

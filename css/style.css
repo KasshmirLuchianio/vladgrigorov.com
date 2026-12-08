@@ -451,6 +451,9 @@ body::after {
   display: grid; grid-template-columns: repeat(4, 1fr);
   gap: clamp(1rem, 2.2vw, 1.75rem); padding: 0 var(--pad);
 }
+/* A row of five ads: at four-up the fifth sat alone on a second row. The
+   breakpoints below still take it down to 3, 2 and 1 columns. */
+.work__shorts--five { grid-template-columns: repeat(5, 1fr); }
 .work__shorts .project__media { aspect-ratio: 9 / 16; }
 .project--short .project__title { font-size: clamp(1rem, 1.3vw, 1.25rem); }
 .work__shorts .project__play { width: 56px; height: 56px; }
@@ -526,6 +529,9 @@ body::after {
 }
 .vm.is-short .vm__frame-wrap { width: auto; height: min(86vh, 900px); aspect-ratio: 9 / 16; }
 .vm__frame-wrap iframe { width: 100%; height: 100%; display: block; border: 0; border-radius: 6px; background: #000; }
+.vm__frame-wrap video { width: 100%; height: 100%; display: none; border-radius: 6px; background: #000; object-fit: contain; }
+.vm.is-file .vm__frame-wrap video { display: block; }
+.vm.is-file .vm__frame-wrap iframe { display: none; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
