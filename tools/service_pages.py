@@ -36,13 +36,25 @@ WORK = {
 PAIRS = {
     "filmmaker": {"en": "/ai-filmmaker/", "es": "/es/cineasta-ia/"},
     "editor":    {"en": "/ai-video-editor/", "es": "/es/editor-de-video-ia/"},
+    # The link that goes in agency outreach: only the ad work, nothing to
+    # scroll past. The home page opens on a long pinned hero and music videos.
+    "ads":       {"en": "/ai-ads/", "es": "/es/anuncios-ia/"},
 }
+
+# Self-hosted ads for the "videos" block: slug, EN title, ES title.
+ADS = [
+    ("ryze-talking-bacteria", "Talking Bacteria", "La bacteria que habla"),
+    ("ryze-lets-talk-3d", "Let’s Talk · 3D", "Hablemos · 3D"),
+    ("ryze-lets-talk-2d", "Let’s Talk · 2D", "Hablemos · 2D"),
+    ("ryze-team-lead", "The Team Lead", "El jefe de equipo"),
+    ("ryze-burnt-out-moms", "Two Burnt-Out Moms", "Dos madres agotadas"),
+]
 
 UI = {
     "en": {
         "home": "/", "work": "/#work", "contact": "/#contact",
         "nav_work": "Work", "nav_contact": "Contact",
-        "nav": {"filmmaker": "AI Filmmaker", "editor": "AI Video Editor"},
+        "nav": {"filmmaker": "AI Filmmaker", "editor": "AI Video Editor", "ads": "AI Ads"},
         "lang_label": "Language", "home_crumb": "Home",
         "cta_title": "Have a project?", "cta_text": "Send the brief, the references and the deadline. You get a reply with a plan and a fixed quote.",
         "cta_portfolio": "See the full portfolio",
@@ -53,7 +65,7 @@ UI = {
     "es": {
         "home": "/es/", "work": "/es/#work", "contact": "/es/#contact",
         "nav_work": "Trabajos", "nav_contact": "Contacto",
-        "nav": {"filmmaker": "Cineasta IA", "editor": "Editor de vídeo IA"},
+        "nav": {"filmmaker": "Cineasta IA", "editor": "Editor de vídeo IA", "ads": "Anuncios IA"},
         "lang_label": "Idioma", "home_crumb": "Inicio",
         "cta_title": "¿Tienes un proyecto?", "cta_text": "Envía el brief, las referencias y la fecha de entrega. Te respondo con un plan y un presupuesto cerrado.",
         "cta_portfolio": "Ver el portfolio completo",
@@ -260,6 +272,46 @@ PAGES = {
             ]),
         ],
     },
+    ("ads", "en"): {
+        "title": "AI-Animated Ads for Brands and Agencies — Vlad Grigorov",
+        "description": "AI-animated UGC ads: animation and editing for performance agencies and DTC brands. Character, story and song ads, 3D and 2D, vertical. Vlad Grigorov, Barcelona.",
+        "eyebrow": "Animation & editing · Barcelona · Remote",
+        "h1": "AI-Animated Ads",
+        "lede": "Paid-social ads animated with AI and cut for performance: character-led, story-led and song ads, in 3D and 2D, built from your script, hooks and angle. Five of them, made for RYZE, are below — play any of them.",
+        "service_type": "AI-animated advertising",
+        "blocks": [
+            ("videos", ("RYZE · Animation & editing", "en")),
+            ("h2", "What I do on an ad"),
+            ("ul", [
+                "<strong>Animation</strong> — characters, worlds and every shot, generated and directed to the storyboard so the character stays the same from the hook to the pack shot.",
+                "<strong>Editing</strong> — pacing to the voice-over or song, captions, pack shot and offer, cut for vertical feeds.",
+                "<strong>Hooks and angles</strong> — several opening hooks per script, and the same script in a different look when a test calls for it: the two <em>Let’s Talk</em> ads are one script in 3D and in 2D.",
+                "<strong>Long and short</strong> — two- to four-minute story ads and the short cut-downs that run alongside them.",
+            ]),
+            ("h2", "Working with agencies"),
+            ("p", "I work from your scripts and storyboards, in your naming and delivery conventions, as an extension of your creative team. Send one script you are running now and I will animate the hook, so you can judge the fit on your own material."),
+        ],
+    },
+    ("ads", "es"): {
+        "title": "Anuncios animados con IA para marcas y agencias — Vlad Grigorov",
+        "description": "Anuncios UGC animados con IA: animación y montaje para agencias de performance y marcas DTC. De personaje, de historia y con canción, en 3D y 2D, verticales.",
+        "eyebrow": "Animación y montaje · Barcelona · Remoto",
+        "h1": "Anuncios animados con IA",
+        "lede": "Anuncios para redes sociales animados con IA y montados para rendir: de personaje, de historia y con canción, en 3D y 2D, a partir de tu guion, tus hooks y tu ángulo. Abajo hay cinco, hechos para RYZE; puedes reproducir cualquiera.",
+        "service_type": "Publicidad animada con IA",
+        "blocks": [
+            ("videos", ("RYZE · Animación y montaje", "es")),
+            ("h2", "Qué hago en un anuncio"),
+            ("ul", [
+                "<strong>Animación</strong>: personajes, mundos y cada plano, generados y dirigidos según el storyboard para que el personaje sea el mismo del hook al pack shot.",
+                "<strong>Montaje</strong>: ritmo sobre la voz en off o la canción, subtítulos, pack shot y oferta, montado para feeds verticales.",
+                "<strong>Hooks y ángulos</strong>: varios hooks de apertura por guion, y el mismo guion con otro look cuando un test lo pide: los dos anuncios <em>Hablemos</em> son un mismo guion en 3D y en 2D.",
+                "<strong>Largos y cortos</strong>: anuncios de historia de dos a cuatro minutos y las versiones cortas que se lanzan con ellos.",
+            ]),
+            ("h2", "Trabajo con agencias"),
+            ("p", "Trabajo a partir de vuestros guiones y storyboards, con vuestras convenciones de nombres y entrega, como una extensión de vuestro equipo creativo. Envíame un guion que tengáis en marcha y te animo el hook, para que valores el encaje con vuestro propio material."),
+        ],
+    },
 }
 
 
@@ -289,6 +341,18 @@ def render_blocks(blocks, ui):
             items = "\n".join(
                 f'        <div class="page__qa"><h3>{esc(q)}</h3><p>{a}</p></div>' for q, a in val)
             out.append(f'      <h2>{esc(ui["faq"])}</h2>\n      <div class="page__faq">\n{items}\n      </div>')
+        elif kind == "videos":
+            credit, lang = val
+            items = []
+            for slug, en, es in ADS:
+                title = en if lang == "en" else es
+                items.append(
+                    f'''        <figure class="ad">
+          <video controls playsinline preload="none" controlslist="nodownload" width="720" height="1280"
+                 poster="/assets/work/{slug}.jpg" src="/assets/work/{slug}.mp4" aria-label="{esc(title)}"></video>
+          <figcaption><span class="ad__title">{esc(title)}</span><span class="ad__credit">{esc(credit)}</span></figcaption>
+        </figure>''')
+            out.append('    </div>\n    <div class="ads">\n' + "\n".join(items) + '\n    </div>\n    <div class="page__body">')
         elif kind == "work":
             cards = []
             for key, credit in val:
@@ -366,7 +430,7 @@ def render(page, lang, modified):
 
     nav_links = "\n".join(
         f'    <a href="{PAIRS[p][lang]}"' + (' aria-current="page"' if p == page else "") + f'>{esc(ui["nav"][p])}</a>'
-        for p in ("filmmaker", "editor"))
+        for p in ("filmmaker", "editor", "ads"))
     lang_items = []
     for code in ("en", "es"):
         if code == lang:

@@ -33,7 +33,7 @@
   </url>
   <url>
     <loc>https://www.vladgrigorov.com/ai-filmmaker/</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.vladgrigorov.com/ai-filmmaker/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://www.vladgrigorov.com/es/cineasta-ia/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.vladgrigorov.com/ai-filmmaker/"/>
@@ -42,7 +42,7 @@
   </url>
   <url>
     <loc>https://www.vladgrigorov.com/es/cineasta-ia/</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.vladgrigorov.com/ai-filmmaker/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://www.vladgrigorov.com/es/cineasta-ia/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.vladgrigorov.com/ai-filmmaker/"/>
@@ -51,7 +51,7 @@
   </url>
   <url>
     <loc>https://www.vladgrigorov.com/ai-video-editor/</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.vladgrigorov.com/ai-video-editor/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://www.vladgrigorov.com/es/editor-de-video-ia/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.vladgrigorov.com/ai-video-editor/"/>
@@ -60,10 +60,28 @@
   </url>
   <url>
     <loc>https://www.vladgrigorov.com/es/editor-de-video-ia/</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.vladgrigorov.com/ai-video-editor/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://www.vladgrigorov.com/es/editor-de-video-ia/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.vladgrigorov.com/ai-video-editor/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.vladgrigorov.com/ai-ads/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.vladgrigorov.com/ai-ads/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.vladgrigorov.com/es/anuncios-ia/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.vladgrigorov.com/ai-ads/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.vladgrigorov.com/es/anuncios-ia/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.vladgrigorov.com/ai-ads/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.vladgrigorov.com/es/anuncios-ia/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.vladgrigorov.com/ai-ads/"/>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
