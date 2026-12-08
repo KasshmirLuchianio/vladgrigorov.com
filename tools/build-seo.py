@@ -38,6 +38,12 @@ DIRECTED = {
     "kv9llYpDRjU", "gq95zkO9dfQ", "MnMlt_aLOOM", "O6s77wokJEU",
 }
 
+# Self-hosted client ads where his credit is animation and editing.
+ANIMATED_AND_EDITED = {
+    "ryze-talking-bacteria", "ryze-lets-talk-3d", "ryze-lets-talk-2d",
+    "ryze-team-lead", "ryze-burnt-out-moms",
+}
+
 PAGES = {
     "index.html": {
         "lang": "en",
@@ -235,8 +241,10 @@ def video_nodes(cfg, projects):
                 "uploadDate": last_commit_date(rel),
                 "encodingFormat": "video/mp4",
             })
-        # The RYZE ads stay out of DIRECTED until his role on them is confirmed:
-        # their file names credit other people with the copy and storyboards.
+        # On the RYZE ads he did the animation and the edit; the copy and the
+        # storyboards were other people's, so editor, never director.
+        if p["id"] in ANIMATED_AND_EDITED:
+            node["editor"] = {"@id": f"{SITE}/#vlad"}
         if p["id"] in DIRECTED:
             node["director"] = {"@id": f"{SITE}/#vlad"}
             node["creator"] = {"@id": f"{SITE}/#vlad"}
