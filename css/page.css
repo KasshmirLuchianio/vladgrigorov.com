@@ -98,10 +98,11 @@
   .page__work { grid-template-columns: 1fr; }
 }
 
-/* /ai-ads/: the ads themselves, playable in place. Vertical, five across on
-   a wide screen - the page exists so an agency sees the work first. */
+/* /ai-ads/: the ads themselves, playable in place. Vertical, four across on
+   a wide screen (sixteen ads, four full rows) - the page exists so an agency
+   sees the work first. */
 .ads {
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-template-columns: repeat(4, 1fr);
   gap: clamp(1rem, 2vw, 1.6rem); padding: 0 var(--pad);
   margin-top: clamp(2.5rem, 5vw, 3.5rem);
 }
@@ -113,7 +114,7 @@
 .ad__title { font-family: var(--font-display); text-transform: uppercase; font-size: clamp(1rem, 1.3vw, 1.25rem); }
 .ad__credit { color: var(--muted); font-family: var(--font-head); font-size: 0.72rem; letter-spacing: 0.04em; }
 
-@media (max-width: 1180px) {
+@media (max-width: 860px) {
   .ads { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 560px) {

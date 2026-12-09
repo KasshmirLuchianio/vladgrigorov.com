@@ -451,9 +451,6 @@ body::after {
   display: grid; grid-template-columns: repeat(4, 1fr);
   gap: clamp(1rem, 2.2vw, 1.75rem); padding: 0 var(--pad);
 }
-/* A row of five ads: at four-up the fifth sat alone on a second row. The
-   breakpoints below still take it down to 3, 2 and 1 columns. */
-.work__shorts--five { grid-template-columns: repeat(5, 1fr); }
 .work__shorts .project__media { aspect-ratio: 9 / 16; }
 .project--short .project__title { font-size: clamp(1rem, 1.3vw, 1.25rem); }
 .work__shorts .project__play { width: 56px; height: 56px; }
