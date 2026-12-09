@@ -38,11 +38,35 @@ DIRECTED = {
     "kv9llYpDRjU", "gq95zkO9dfQ", "MnMlt_aLOOM", "O6s77wokJEU",
 }
 
-# Self-hosted client ads where his credit is animation and editing.
-ANIMATED_AND_EDITED = {
-    "ryze-talking-bacteria", "ryze-lets-talk-3d", "ryze-lets-talk-2d",
-    "ryze-team-lead", "ryze-burnt-out-moms",
-}
+# Self-hosted client ads he edited (and, for most, animated).
+ANIMATED_AND_EDITED = {slug for slug, _, _ in service_pages.ADS}
+
+OLD_ADS_HEADS = (  # the section's headings before it was generated
+    "AI-Animated Ads — RYZE", "Reclame animate cu AI — RYZE", "Anuncios animados con IA — RYZE",
+)
+
+
+def sync_ads_section(source, lang):
+    """Rewrite the RYZE section from service_pages.ADS and renumber every card."""
+    block = service_pages.home_ads_block(lang)
+    if "<!-- ryze:start" in source:
+        i = source.index("    <!-- ryze:start")
+        j = source.index("<!-- ryze:end -->", i) + len("<!-- ryze:end -->\n")
+    else:
+        heads = [h for h in OLD_ADS_HEADS if f'data-reveal>{h}</h3>' in source]
+        if len(heads) != 1:
+            raise SystemExit("could not find the RYZE section to replace")
+        i = source.index(f'    <h3 class="work__subhead" data-reveal>{heads[0]}</h3>')
+        j = source.index('    <h3 class="work__subhead"', i + 10)
+        block += "\n"
+    source = source[:i] + block + source[j:]
+    n = [0]
+
+    def bump(_):
+        n[0] += 1
+        return f'<span class="project__num">{n[0]:02d}</span>'
+    return re.sub(r'<span class="project__num">\d+</span>', bump, source)
+
 
 PAGES = {
     "index.html": {
@@ -340,7 +364,7 @@ def main():
     dates = {}
     for filename, cfg in PAGES.items():
         path = ROOT / filename
-        source = path.read_text()
+        source = sync_ads_section(path.read_text(), cfg["lang"])
         projects = read_projects(source)
         if not projects:
             raise SystemExit(f"{filename}: found no project cards to describe")
