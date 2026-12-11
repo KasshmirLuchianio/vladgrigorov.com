@@ -85,6 +85,28 @@ jobs:
 
           ls -la assets/interlude-loop.webp assets/interlude-loop-wide.webp assets/interlude-poster.jpg
 
+      - name: Encode desktop MP4
+        run: |
+          # Desktops with a mouse play this instead of the WebP (main.js). H.264
+          # with motion compensation keeps the source's frame rate and detail
+          # at a fraction of what WebP spends, which is what made the WebP look
+          # like 480p. Scaled to 1920 with lanczos and a light unsharp: it adds
+          # no detail the source lacks, but takes the softness off the resize.
+          # Walk down CRF until it fits the budget.
+          BUDGET=9000000
+          for CRF in 18 20 22 24; do
+            ffmpeg -y -loglevel error -i /tmp/interlude.mp4 -an -t 12 \
+              -vf "scale='max(1920,iw)':-2:flags=lanczos,unsharp=5:5:0.45:5:5:0" \
+              -c:v libx264 -preset slow -tune film -crf "$CRF" \
+              -profile:v high -pix_fmt yuv420p -movflags +faststart \
+              assets/interlude-loop.mp4
+            BYTES=$(stat -c%s assets/interlude-loop.mp4)
+            echo "mp4 crf${CRF} -> ${BYTES} bytes"
+            if [ "$BYTES" -le "$BUDGET" ]; then echo "PICKED crf${CRF}"; break; fi
+          done
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate \
+                  -show_entries format=duration,size -of default=nw=1 assets/interlude-loop.mp4
+
       - name: Fail if even the smallest rung is too heavy
         run: |
           BYTES=$(stat -c%s assets/interlude-loop.webp)
@@ -98,7 +120,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets/interlude-loop.webp assets/interlude-loop-wide.webp assets/interlude-poster.jpg
+          git add assets/interlude-loop.webp assets/interlude-loop-wide.webp assets/interlude-poster.jpg assets/interlude-loop.mp4
           git diff --cached --quiet && { echo "nothing changed"; exit 0; }
-          git commit -m "Encode the interlude clip as an animated WebP (CI)"
+          git commit -m "Encode the interlude clip (WebP + desktop MP4) (CI)"
           git push

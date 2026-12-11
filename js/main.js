@@ -283,10 +283,52 @@
     document.getElementById("year").textContent = new Date().getFullYear();
   }
 
+  /* Interlude on desktop: a real video loop. The animated WebP has to stay
+     small enough for a phone to decode every frame on the main thread, and
+     stretched across a desktop screen that shows - it reads as 480p. A
+     desktop with a mouse plays an H.264 file in hardware and never hands it
+     to a full-screen system player, so it gets the sharp version. Phones,
+     tablets and in-app webviews keep the image. The video stays invisible
+     until it is actually playing, so a missing file just leaves the WebP. */
+  function initInterludeVideo() {
+    var section = document.querySelector(".interlude");
+    var img = document.getElementById("interludeLoop");
+    if (!section || !img || !window.matchMedia) return;
+    if (!window.matchMedia("(min-width: 861px) and (hover: hover) and (pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var base = img.getAttribute("src").replace(/interlude-loop\.webp$/, "");
+    var v = document.createElement("video");
+    v.className = "interlude__img interlude__video";
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("loop", "");
+    v.setAttribute("aria-hidden", "true"); v.setAttribute("tabindex", "-1");
+    v.preload = "none";
+    v.addEventListener("playing", function () { v.classList.add("is-playing"); });
+    section.insertBefore(v, section.querySelector(".interlude__bars"));
+    function load() {
+      if (v.src) return;
+      v.src = base + "interlude-loop.mp4";
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { load(); if (v.paused && v.src) v.play().catch(function () {}); }
+          else if (v.src) v.pause();
+        });
+      }, { rootMargin: "400px 0px" });
+      io.observe(section);
+    } else {
+      load();
+    }
+  }
+
   function boot() {
     var lenis = initSmoothScroll();
     wireAnchors(lenis);
     initVideoLightbox(lenis);
+    initInterludeVideo();
     initAnimations();
     if (hasGSAP && window.ScrollTrigger) {
       window.ScrollTrigger.refresh();

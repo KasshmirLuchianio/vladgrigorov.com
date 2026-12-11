@@ -26,11 +26,12 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; background: var(--bg); }
 
-/* Suppress Safari/iOS's native big play-button overlay on autoplaying/
-   scroll-driven videos — we control playback ourselves via JS. */
-video::-webkit-media-controls,
-video::-webkit-media-controls-start-playback-button,
-video::-webkit-media-controls-play-button {
+/* The interlude's desktop loop is muted scenery, so its native controls stay
+   hidden. Scoped to it alone: every other video on the site is a film people
+   watch, and needs volume, pause and the timeline. */
+.interlude video::-webkit-media-controls,
+.interlude video::-webkit-media-controls-start-playback-button,
+.interlude video::-webkit-media-controls-play-button {
   display: none !important;
   -webkit-appearance: none;
   pointer-events: none;
@@ -301,6 +302,8 @@ body::after {
   pointer-events: none; user-select: none; -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+.interlude__video { opacity: 0; transition: opacity 0.8s ease; background: #060607; }
+.interlude__video.is-playing { opacity: 1; }
 .interlude__bars { position: absolute; inset: 0; pointer-events: none;
   background:
     linear-gradient(to bottom, var(--bg), transparent 12%, transparent 88%, var(--bg)),
