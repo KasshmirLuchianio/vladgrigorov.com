@@ -39,7 +39,7 @@ DIRECTED = {
 }
 
 # Self-hosted client ads he edited (and, for most, animated).
-ANIMATED_AND_EDITED = {slug for slug, _, _ in service_pages.ADS}
+ANIMATED_AND_EDITED = {slug for slug, _, _, _ in service_pages.ALL_ADS}
 
 OLD_ADS_HEADS = (  # the section's headings before it was generated
     "AI-Animated Ads — RYZE", "Reclame animate cu AI — RYZE", "Anuncios animados con IA — RYZE",
@@ -47,19 +47,26 @@ OLD_ADS_HEADS = (  # the section's headings before it was generated
 
 
 def sync_ads_section(source, lang):
-    """Rewrite the RYZE section from service_pages.ADS and renumber every card."""
-    block = service_pages.home_ads_block(lang)
-    if "<!-- ryze:start" in source:
-        i = source.index("    <!-- ryze:start")
-        j = source.index("<!-- ryze:end -->", i) + len("<!-- ryze:end -->\n")
-    else:
-        heads = [h for h in OLD_ADS_HEADS if f'data-reveal>{h}</h3>' in source]
-        if len(heads) != 1:
-            raise SystemExit("could not find the RYZE section to replace")
-        i = source.index(f'    <h3 class="work__subhead" data-reveal>{heads[0]}</h3>')
-        j = source.index('    <h3 class="work__subhead"', i + 10)
-        block += "\n"
-    source = source[:i] + block + source[j:]
+    """Rewrite every brand's ad section from service_pages.BRANDS and renumber every card."""
+    prev_end = None
+    for key, *_ in service_pages.BRANDS:
+        block = service_pages.home_ads_block(lang, key)
+        if f"<!-- {key}:start" in source:
+            i = source.index(f"    <!-- {key}:start")
+            j = source.index(f"<!-- {key}:end -->", i) + len(f"<!-- {key}:end -->\n")
+        elif key == "ryze":
+            heads = [h for h in OLD_ADS_HEADS if f'data-reveal>{h}</h3>' in source]
+            if len(heads) != 1:
+                raise SystemExit("could not find the RYZE section to replace")
+            i = source.index(f'    <h3 class="work__subhead" data-reveal>{heads[0]}</h3>')
+            j = source.index('    <h3 class="work__subhead"', i + 10)
+            block += "\n"
+        else:
+            # A new brand goes straight after the one before it.
+            i = j = source.index(prev_end) + len(prev_end) + 1
+            block = "\n" + block
+        source = source[:i] + block + source[j:]
+        prev_end = f"<!-- {key}:end -->"
     n = [0]
 
     def bump(_):
