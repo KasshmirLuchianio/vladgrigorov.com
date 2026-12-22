@@ -125,9 +125,13 @@ body::after {
 }
 
 /* ---------- Hero ---------- */
+/* Sized in lvh: the screen with the browser bar hidden. svh (the screen with
+   the bar showing) left a black strip under the photo on iPhone once the bar
+   collapsed on scroll. lvh does not move when the bar does either, so the pin
+   stays stable - it just fills the whole screen. */
 .hero { position: relative; background: #000; }
 .hero__pin {
-  position: relative; height: 100vh; height: 100svh; min-height: 640px; width: 100%; overflow: hidden;
+  position: relative; height: 100vh; height: 100lvh; min-height: 640px; width: 100%; overflow: hidden;
   background: #000;
 }
 .hero__media {
