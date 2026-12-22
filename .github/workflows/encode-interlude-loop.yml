@@ -41,12 +41,17 @@ jobs:
           #
           # Rather than guess a quality that lands under budget - twice now it
           # has not - walk down a ladder until one does.
-          BUDGET=1100000
-          for CFG in "900 12 42" "820 12 38" "740 12 34" "660 10 32" "560 10 30"; do
+          #
+          # The phone section is portrait (about 4:5), so a 16:9 frame wasted
+          # most of its pixels on edges that object-fit cropped away: 740px
+          # wide left ~320px of picture stretched across the screen. Crop to
+          # 4:5 first, centred on him, so every encoded pixel is on screen.
+          BUDGET=1300000
+          for CFG in "600 12 40" "560 12 38" "520 12 36" "480 12 34" "420 10 32"; do
             set -- $CFG
             W=$1; FPS=$2; Q=$3
             ffmpeg -y -loglevel error -i /tmp/interlude.mp4 -an -t 6 \
-              -vf "fps=${FPS},scale=${W}:-2:flags=lanczos" \
+              -vf "fps=${FPS},crop=trunc(ih*4/5/2)*2:ih,scale=${W}:-2:flags=lanczos" \
               -c:v libwebp -lossless 0 -q:v "$Q" -compression_level 6 \
               -loop 0 -preset picture \
               assets/interlude-loop.webp
@@ -107,11 +112,29 @@ jobs:
           ffprobe -v error -show_entries stream=width,height,r_frame_rate \
                   -show_entries format=duration,size -of default=nw=1 assets/interlude-loop.mp4
 
+      - name: Encode phone MP4 (portrait crop)
+        run: |
+          # Phones in a normal browser play this instead of the WebP (main.js);
+          # in-app browsers (TikTok, Instagram, LinkedIn...) keep the WebP.
+          # 4:5 crop at the source's native 1080 height - no upscaling.
+          BUDGET=5500000
+          for CRF in 21 23 25 27; do
+            ffmpeg -y -loglevel error -i /tmp/interlude.mp4 -an -t 12 \
+              -vf "crop=trunc(ih*4/5/2)*2:ih,unsharp=5:5:0.4:5:5:0" \
+              -c:v libx264 -preset slow -tune film -crf "$CRF" \
+              -profile:v high -level 4.1 -pix_fmt yuv420p -movflags +faststart \
+              assets/interlude-loop-portrait.mp4
+            BYTES=$(stat -c%s assets/interlude-loop-portrait.mp4)
+            echo "portrait mp4 crf${CRF} -> ${BYTES} bytes"
+            if [ "$BYTES" -le "$BUDGET" ]; then echo "PICKED portrait crf${CRF}"; break; fi
+          done
+          ffprobe -v error -show_entries stream=width,height -of default=nw=1 assets/interlude-loop-portrait.mp4
+
       - name: Fail if even the smallest rung is too heavy
         run: |
           BYTES=$(stat -c%s assets/interlude-loop.webp)
-          if [ "$BYTES" -gt 1100000 ]; then
-            echo "Every rung of the ladder came out over 1.1MB (last: ${BYTES})."
+          if [ "$BYTES" -gt 1300000 ]; then
+            echo "Every rung of the ladder came out over 1.3MB (last: ${BYTES})."
             echo "Shorten -t below 6s, or accept a still frame instead."
             exit 1
           fi
@@ -120,7 +143,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets/interlude-loop.webp assets/interlude-loop-wide.webp assets/interlude-poster.jpg assets/interlude-loop.mp4
+          git add assets/interlude-loop.webp assets/interlude-loop-wide.webp assets/interlude-poster.jpg assets/interlude-loop.mp4 assets/interlude-loop-portrait.mp4
           git diff --cached --quiet && { echo "nothing changed"; exit 0; }
           git commit -m "Encode the interlude clip (WebP + desktop MP4) (CI)"
           git push

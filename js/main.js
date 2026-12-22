@@ -283,19 +283,26 @@
     document.getElementById("year").textContent = new Date().getFullYear();
   }
 
-  /* Interlude on desktop: a real video loop. The animated WebP has to stay
-     small enough for a phone to decode every frame on the main thread, and
-     stretched across a desktop screen that shows - it reads as 480p. A
-     desktop with a mouse plays an H.264 file in hardware and never hands it
-     to a full-screen system player, so it gets the sharp version. Phones,
-     tablets and in-app webviews keep the image. The video stays invisible
-     until it is actually playing, so a missing file just leaves the WebP. */
+  /* Interlude: a real video loop where it is safe. The animated WebP has to
+     stay small for a phone to decode every frame on the main thread, so it
+     reads as 480p. An H.264 file decodes in hardware at full quality:
+     desktops get the 1920 landscape file, phones a native 4:5 portrait crop.
+     In-app browsers keep the WebP (see below). The video stays invisible
+     until it is actually playing, so a blocked autoplay (iPhone Low Power
+     Mode) or a missing file just leaves the WebP showing. */
   function initInterludeVideo() {
     var section = document.querySelector(".interlude");
     var img = document.getElementById("interludeLoop");
     if (!section || !img || !window.matchMedia) return;
-    if (!window.matchMedia("(min-width: 861px) and (hover: hover) and (pointer: fine)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (navigator.connection && navigator.connection.saveData) return;
+    /* In-app browsers keep the WebP: whether they let a <video> play inline
+       is the host app's setting (TikTok on iOS forces full screen), and no
+       page attribute overrides it. Safari and Chrome proper play muted
+       playsinline video inline, so phones there get the sharp file too. */
+    var ua = navigator.userAgent || "";
+    if (/Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|TikTok|LinkedInApp|Snapchat|Twitter|Line\/|WhatsApp|GSA\//i.test(ua)) return;
+    var wide = window.matchMedia("(min-width: 861px)").matches;
     var base = img.getAttribute("src").replace(/interlude-loop\.webp$/, "");
     var v = document.createElement("video");
     v.className = "interlude__img interlude__video";
@@ -307,7 +314,7 @@
     section.insertBefore(v, section.querySelector(".interlude__bars"));
     function load() {
       if (v.src) return;
-      v.src = base + "interlude-loop.mp4";
+      v.src = base + (wide ? "interlude-loop.mp4" : "interlude-loop-portrait.mp4");
       var p = v.play();
       if (p && p.catch) p.catch(function () {});
     }
