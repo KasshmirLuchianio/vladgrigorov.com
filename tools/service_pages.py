@@ -66,17 +66,17 @@ ADS = [
 ]
 
 # Spartan: one fully AI-generated ad (no actors - every character is
-# generated) and a reel of the five opening hooks it was tested with. The
-# five deliveries share the same body after 2.5s, so five full cards would be
-# the same film five times.
+# generated), delivered with five different opening hooks.
 SPARTAN = [
-    ("spartan-root-activator", "fullai", {"en": "My Husband Grew His Hair Back", "ro": "Soțului meu i-a crescut părul la loc", "es": "A mi marido le volvió a crecer el pelo"}),
-    ("spartan-hooks", "hooks", {"en": "Five Hooks, One Ad", "ro": "Cinci hook-uri, o reclamă", "es": "Cinco hooks, un anuncio"}),
+    ("spartan-hook-1", "fullai", {"en": "My Husband Grew His Hair Back · Hook 1", "ro": "Soțului meu i-a crescut părul la loc · Hook 1", "es": "A mi marido le volvió a crecer el pelo · Hook 1"}),
+    ("spartan-hook-2", "fullai", {"en": "My Husband Grew His Hair Back · Hook 2", "ro": "Soțului meu i-a crescut părul la loc · Hook 2", "es": "A mi marido le volvió a crecer el pelo · Hook 2"}),
+    ("spartan-hook-3", "fullai", {"en": "My Husband Grew His Hair Back · Hook 3", "ro": "Soțului meu i-a crescut părul la loc · Hook 3", "es": "A mi marido le volvió a crecer el pelo · Hook 3"}),
+    ("spartan-hook-4", "fullai", {"en": "My Husband Grew His Hair Back · Hook 4", "ro": "Soțului meu i-a crescut părul la loc · Hook 4", "es": "A mi marido le volvió a crecer el pelo · Hook 4"}),
+    ("spartan-hook-5", "fullai", {"en": "My Husband Grew His Hair Back · Hook 5", "ro": "Soțului meu i-a crescut părul la loc · Hook 5", "es": "A mi marido le volvió a crecer el pelo · Hook 5"}),
 ]
 
 ROLE = {
     "fullai":   {"en": "Fully AI ad · AI characters, video & editing", "ro": "Reclamă 100% AI · Personaje AI, video și montaj", "es": "Anuncio 100% IA · Personajes IA, vídeo y montaje"},
-    "hooks":    {"en": "5 hooks for A/B testing · Fully AI", "ro": "5 hook-uri pentru testare A/B · 100% AI", "es": "5 hooks para test A/B · 100% IA"},
     "animated": {"en": "AI ad · Animation & editing", "ro": "Reclamă AI · Animație și montaj", "es": "Anuncio IA · Animación y montaje"},
     "ai":       {"en": "AI ad · AI video & editing", "ro": "Reclamă AI · Video AI și montaj", "es": "Anuncio IA · Vídeo IA y montaje"},
     "mixed":    {"en": "UGC ad · Editing & AI shots", "ro": "Reclamă UGC · Montaj și cadre AI", "es": "Anuncio UGC · Montaje y planos IA"},
