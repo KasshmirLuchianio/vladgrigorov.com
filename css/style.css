@@ -129,10 +129,19 @@ body::after {
    the bar showing) left a black strip under the photo on iPhone once the bar
    collapsed on scroll. lvh does not move when the bar does either, so the pin
    stays stable - it just fills the whole screen. */
-.hero { position: relative; background: #000; }
+.hero { position: relative; background: #000; overflow: hidden; overflow: clip; }
 .hero__pin {
   position: relative; height: 100vh; height: 100lvh; min-height: 640px; width: 100%; overflow: hidden;
   background: #000;
+  /* While pinned, ScrollTrigger writes the height it measured at load as an
+     inline px height and max-height. In-app browsers (Instagram, Facebook)
+     grow the page when their own bars slide away, and that frozen height left
+     a black band under the photo. !important keeps the pin at the screen's
+     size instead: --vh-max is the tallest the screen has been (main.js), so
+     the pin is never shorter than what is visible. */
+  height: 100vh !important;
+  height: max(100lvh, var(--vh-max, 0px)) !important;
+  max-height: none !important;
 }
 .hero__media {
   position: absolute; inset: 0; z-index: 1; background: #000;
@@ -215,6 +224,7 @@ body::after {
 }
 .hero__endcard {
   position: absolute; inset: 0; z-index: 6; display: grid; place-items: center;
+  pointer-events: none; /* invisible until the end of the pin: never block the hero button */
   background: #040404; opacity: 0; text-align: center; padding: var(--pad);
 }
 .hero__endcard-title {
@@ -246,6 +256,17 @@ body::after {
   max-width: 40ch; margin-top: 1.6rem; font-size: clamp(1rem, 1.5vw, 1.3rem);
   color: var(--ink); opacity: 0.85;
 }
+/* "See ads": the nav CONTACT pill, under the tagline. */
+.hero__cta {
+  display: inline-block; margin-top: 1.6rem;
+  font-family: var(--font-head); font-size: 0.82rem; font-weight: 400;
+  text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink);
+  border: 1px solid var(--line); border-radius: 100px; padding: 0.5rem 1.1rem;
+  /* no CSS transition here: GSAP's entrance tween animates this opacity */
+}
+.hero__cta:focus-visible { outline: 1px solid var(--amber); outline-offset: 4px; }
+/* Without JS the link is a plain jump: land below the fixed header. */
+#ads { scroll-margin-top: 6rem; }
 .hero__scroll {
   position: absolute; right: var(--pad); bottom: var(--pad); z-index: 3;
   display: flex; flex-direction: column; align-items: center; gap: 0.8rem;

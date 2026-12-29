@@ -39,6 +39,23 @@
     }, 90);
   }
 
+  /* ---------- Tallest the screen has been (css: --vh-max) ----------
+     In-app browsers grow the page when their bars slide away, without the
+     large-viewport unit (lvh) knowing. The hero pin is sized to at least
+     this, so it can never end above the bottom of the screen. Only a CSS
+     variable changes - no ScrollTrigger refresh, so nothing re-measures
+     mid-scroll. */
+  (function trackViewport() {
+    var max = 0, root = document.documentElement;
+    function update() {
+      var h = Math.max(window.innerHeight || 0, root.clientHeight || 0);
+      if (h > max) { max = h; root.style.setProperty("--vh-max", max + "px"); }
+    }
+    update();
+    window.addEventListener("resize", update, { passive: true });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", update, { passive: true });
+  })();
+
   /* ---------- Lenis smooth scroll bridged to GSAP ---------- */
   function initSmoothScroll() {
     if (reduce || !hasLenis) return null;
@@ -63,6 +80,24 @@
         var target = document.querySelector(id);
         if (!target) return;
         e.preventDefault();
+        /* data-anchor-offset="nav": stop below the fixed header, so the
+           heading the link points at is not hidden under it. */
+        var offset = 0;
+        if (a.getAttribute("data-anchor-offset") === "nav") {
+          var nav = document.getElementById("nav");
+          offset = -((nav ? nav.getBoundingClientRect().height : 0) + 16);
+        }
+        if (offset) {
+          /* Land on the element's resting position: a heading that has not
+             played its reveal yet is still pushed down by the tween, and
+             measuring it there would stop the scroll that much too far. */
+          var ty = 0;
+          try { ty = new DOMMatrixReadOnly(getComputedStyle(target).transform).m42 || 0; } catch (err) {}
+          var y = target.getBoundingClientRect().top + window.pageYOffset - ty + offset;
+          if (lenis) lenis.scrollTo(y, { duration: 1.2 });
+          else window.scrollTo({ top: y, behavior: "smooth" });
+          return;
+        }
         if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.2 });
         else target.scrollIntoView({ behavior: "smooth" });
       });
@@ -287,40 +322,107 @@
      stay small for a phone to decode every frame on the main thread, so it
      reads as 480p. An H.264 file decodes in hardware at full quality:
      desktops get the 1920 landscape file, phones a native 4:5 portrait crop.
-     In-app browsers keep the WebP (see below). The video stays invisible
+     TikTok's in-app browser and slow connections keep the WebP (see below).
+     The video stays invisible
      until it is actually playing, so a blocked autoplay (iPhone Low Power
      Mode) or a missing file just leaves the WebP showing. */
   function initInterludeVideo() {
     var section = document.querySelector(".interlude");
     var img = document.getElementById("interludeLoop");
-    if (!section || !img || !window.matchMedia) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (navigator.connection && navigator.connection.saveData) return;
-    /* In-app browsers keep the WebP: whether they let a <video> play inline
-       is the host app's setting (TikTok on iOS forces full screen), and no
-       page attribute overrides it. Safari and Chrome proper play muted
-       playsinline video inline, so phones there get the sharp file too. */
+    if (!section || !img) return;
+    var webpSrc = img.getAttribute("data-src");
+    if (!webpSrc) return;
+    var base = webpSrc.replace(/interlude-loop\.webp$/, "");
+    var imageLoaded = false;
+    /* The animated WebP: the fallback wherever the video does not play. */
+    function loadImage() {
+      if (imageLoaded) return;
+      imageLoaded = true;
+      var source = section.querySelector("source[data-srcset]");
+      if (source) source.setAttribute("srcset", source.getAttribute("data-srcset"));
+      img.onerror = function () { img.onerror = null; img.src = base + "interlude-poster.jpg"; };
+      img.src = webpSrc;
+    }
+    function whenNear(fn) {
+      if (!("IntersectionObserver" in window)) { fn(); return null; }
+      var obs = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) { obs.disconnect(); fn(); }
+      }, { rootMargin: "600px 0px" });
+      obs.observe(section);
+      return obs;
+    }
+
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var conn = navigator.connection;
+    var slow = conn && (conn.saveData || /(^|-)2g$|^3g$/.test(conn.effectiveType || ""));
+    /* TikTok's in-app browser forces any <video> full screen on iOS - its
+       setting, not ours - so it keeps the WebP. Elsewhere (Safari, Chrome,
+       Instagram, Facebook, LinkedIn...) the video is tried. play() is only
+       ever called outside a tap, and a webview that does not allow inline
+       playback refuses that, so the WebP simply takes over. If one goes full
+       screen anyway, the guard below backs out and keeps the WebP for the
+       rest of the visit. */
     var ua = navigator.userAgent || "";
-    if (/Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|TikTok|LinkedInApp|Snapchat|Twitter|Line\/|WhatsApp|GSA\//i.test(ua)) return;
+    var noVideo = false;
+    try { noVideo = !!sessionStorage.getItem("interludeNoVideo"); } catch (e) {}
+    if (reduceMotion || slow || noVideo || /musical_ly|Bytedance|TikTok/i.test(ua) || !window.matchMedia) {
+      whenNear(loadImage);
+      return;
+    }
+
     var wide = window.matchMedia("(min-width: 861px)").matches;
-    var base = img.getAttribute("src").replace(/interlude-loop\.webp$/, "");
     var v = document.createElement("video");
     v.className = "interlude__img interlude__video";
     v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
     v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("loop", "");
     v.setAttribute("aria-hidden", "true"); v.setAttribute("tabindex", "-1");
     v.preload = "none";
-    v.addEventListener("playing", function () { v.classList.add("is-playing"); });
+    var dead = false, io = null, fallbackTimer = null;
+    v.addEventListener("playing", function () {
+      v.classList.add("is-playing");
+      if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+    });
+    function bail() {
+      if (dead) return;
+      dead = true;
+      if (io) io.disconnect();
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      try { if (v.webkitDisplayingFullscreen && v.webkitExitFullscreen) v.webkitExitFullscreen(); } catch (e) {}
+      try { if (document.fullscreenElement === v && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+      v.pause(); v.removeAttribute("src"); v.load();
+      if (v.parentNode) v.parentNode.removeChild(v);
+      loadImage();
+    }
+    v.addEventListener("webkitbeginfullscreen", function () {
+      try { sessionStorage.setItem("interludeNoVideo", "1"); } catch (e) {}
+      bail();
+    });
+    v.addEventListener("fullscreenchange", function () {
+      if (document.fullscreenElement === v) {
+        try { sessionStorage.setItem("interludeNoVideo", "1"); } catch (e) {}
+        bail();
+      }
+    });
+    v.addEventListener("error", bail);
     section.insertBefore(v, section.querySelector(".interlude__bars"));
     function load() {
-      if (v.src) return;
+      if (dead || v.src) return;
       v.src = base + (wide ? "interlude-loop.mp4" : "interlude-loop-portrait.mp4");
       var p = v.play();
-      if (p && p.catch) p.catch(function () {});
+      /* Refused (no inline playback, autoplay off, Low Power Mode): WebP. */
+      if (p && p.catch) p.catch(function (err) {
+        /* AbortError is only our own pause() when it scrolls out of view. */
+        var name = err && err.name;
+        if ((name === "NotAllowedError" || name === "NotSupportedError") && !v.classList.contains("is-playing")) bail();
+      });
+      /* Not playing after a while (slow network): show the WebP meanwhile;
+         the video still fades in on top if it gets there. */
+      fallbackTimer = setTimeout(function () { if (!v.classList.contains("is-playing")) loadImage(); }, 5000);
     }
     if ("IntersectionObserver" in window) {
-      var io = new IntersectionObserver(function (entries) {
+      io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
+          if (dead) return;
           if (e.isIntersecting) { load(); if (v.paused && v.src) v.play().catch(function () {}); }
           else if (v.src) v.pause();
         });
@@ -330,6 +432,7 @@
       load();
     }
   }
+
 
   function boot() {
     var lenis = initSmoothScroll();

@@ -33,8 +33,6 @@
 <meta name="twitter:image" content="https://www.vladgrigorov.com/assets/og-image.jpg" />
 <meta name="theme-color" content="#0B0B0D" />
 
-<link rel="preconnect" href="https://d8j0ntlcm91z4.cloudfront.net" />
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
@@ -200,8 +198,8 @@
     {
       "@type": "ImageObject",
       "@id": "https://www.vladgrigorov.com/#vlad-photo",
-      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_33Ej8t2gAxUeQ3elHCepqWYPaUg/hf_20260817_085751_3d36c25d-57e4-4869-bfc2-2057a5cad5e8.png",
-      "contentUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_33Ej8t2gAxUeQ3elHCepqWYPaUg/hf_20260817_085751_3d36c25d-57e4-4869-bfc2-2057a5cad5e8.png",
+      "url": "https://www.vladgrigorov.com/assets/img/hero-2048.jpg",
+      "contentUrl": "https://www.vladgrigorov.com/assets/img/hero-2048.jpg",
       "caption": "Vlad Grigorov, regizor și director de imagine, pe un platou de filmare"
     },
     {
@@ -234,11 +232,8 @@
       "primaryImageOfPage": {
         "@id": "https://www.vladgrigorov.com/#vlad-photo"
       },
-      "dateModified": "2026-12-22",
+      "dateModified": "2026-12-29",
       "hasPart": [
-        {
-          "@id": "https://www.vladgrigorov.com/ro/#video-e-ywKlbDZRI"
-        },
         {
           "@id": "https://www.vladgrigorov.com/ro/#video-ryze-night-nurse"
         },
@@ -303,6 +298,9 @@
           "@id": "https://www.vladgrigorov.com/ro/#video-spartan-hook-5"
         },
         {
+          "@id": "https://www.vladgrigorov.com/ro/#video-e-ywKlbDZRI"
+        },
+        {
           "@id": "https://www.vladgrigorov.com/ro/#video-9l3zFDCcYqc"
         },
         {
@@ -351,25 +349,6 @@
           "@id": "https://www.vladgrigorov.com/ro/#video-O6s77wokJEU"
         }
       ]
-    },
-    {
-      "@type": "VideoObject",
-      "@id": "https://www.vladgrigorov.com/ro/#video-e-ywKlbDZRI",
-      "name": "Buna Vestire",
-      "description": "Buna Vestire — Festivalul Buna Vestire · Reclamă AI · Regie & Montaj · 2026.",
-      "inLanguage": "ro",
-      "isFamilyFriendly": true,
-      "thumbnailUrl": [
-        "https://img.youtube.com/vi/e-ywKlbDZRI/maxresdefault.jpg"
-      ],
-      "embedUrl": "https://www.youtube.com/embed/e-ywKlbDZRI",
-      "sameAs": "https://www.youtube.com/watch?v=e-ywKlbDZRI",
-      "director": {
-        "@id": "https://www.vladgrigorov.com/#vlad"
-      },
-      "creator": {
-        "@id": "https://www.vladgrigorov.com/#vlad"
-      }
     },
     {
       "@type": "VideoObject",
@@ -793,6 +772,25 @@
     },
     {
       "@type": "VideoObject",
+      "@id": "https://www.vladgrigorov.com/ro/#video-e-ywKlbDZRI",
+      "name": "Buna Vestire",
+      "description": "Buna Vestire — Festivalul Buna Vestire · Reclamă AI · Regie & Montaj · 2026.",
+      "inLanguage": "ro",
+      "isFamilyFriendly": true,
+      "thumbnailUrl": [
+        "https://img.youtube.com/vi/e-ywKlbDZRI/maxresdefault.jpg"
+      ],
+      "embedUrl": "https://www.youtube.com/embed/e-ywKlbDZRI",
+      "sameAs": "https://www.youtube.com/watch?v=e-ywKlbDZRI",
+      "director": {
+        "@id": "https://www.vladgrigorov.com/#vlad"
+      },
+      "creator": {
+        "@id": "https://www.vladgrigorov.com/#vlad"
+      }
+    },
+    {
+      "@type": "VideoObject",
       "@id": "https://www.vladgrigorov.com/ro/#video-9l3zFDCcYqc",
       "name": "BRR",
       "description": "BRR — Videoclip AI · Kashmir Luchiano · 2026.",
@@ -1084,7 +1082,7 @@
 <body>
 
 <!-- ============ PRELOADER ============ -->
-<div class="preloader" id="preloader">
+<div class="preloader" id="preloader" aria-hidden="true">
   <div class="preloader__inner">
     <span class="preloader__name">VLAD GRIGOROV</span>
     <span class="preloader__count" id="preloaderCount">00</span>
@@ -1116,9 +1114,17 @@
   <section class="hero" id="hero">
     <div class="hero__pin" id="heroPin">
       <div class="hero__media" id="heroMedia">
-        <img class="hero__img" id="heroImg" fetchpriority="high" decoding="async"
-             src="https://d8j0ntlcm91z4.cloudfront.net/user_33Ej8t2gAxUeQ3elHCepqWYPaUg/hf_20260817_085751_3d36c25d-57e4-4869-bfc2-2057a5cad5e8.png"
-             alt="Vlad Grigorov, regizor și director de imagine, pe un platou de filmare" />
+        <!-- Self-hosted AVIF/WebP/JPEG (assets/img, built by CI) instead of the
+             3MB PNG: same 2048px frame. cover is height-driven on portrait
+             screens, hence 178vh there. -->
+        <picture>
+          <source type="image/avif" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" srcset="/assets/img/hero-828.avif 828w, /assets/img/hero-1280.avif 1280w, /assets/img/hero-1920.avif 1920w, /assets/img/hero-2048.avif 2048w" />
+          <source type="image/webp" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" srcset="/assets/img/hero-828.webp 828w, /assets/img/hero-1280.webp 1280w, /assets/img/hero-1920.webp 1920w, /assets/img/hero-2048.webp 2048w" />
+          <img class="hero__img" id="heroImg" fetchpriority="high" decoding="async" width="2048" height="1152"
+               sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" srcset="/assets/img/hero-828.jpg 828w, /assets/img/hero-1280.jpg 1280w, /assets/img/hero-1920.jpg 1920w, /assets/img/hero-2048.jpg 2048w"
+               src="/assets/img/hero-1920.jpg"
+               alt="Vlad Grigorov, regizor și director de imagine, pe un platou de filmare" />
+        </picture>
         <div class="hero__wash"></div>
       </div>
 
@@ -1131,6 +1137,7 @@
         <p class="hero__tagline" data-reveal>
           Regizez și filmez videoclipuri muzicale și reclame, din Barcelona — pe cameră sau cu AI generativ, de la concept la cadrul final.
         </p>
+        <a class="hero__cta" href="#ads" data-anchor-offset="nav" data-reveal>Vezi reclamele <span aria-hidden="true">↓</span></a>
       </div>
 
       <div class="hero__rail" id="heroRail" aria-hidden="true">
@@ -1210,16 +1217,16 @@
 
   <!-- ============ INTERLUDE (flight film loop) ============ -->
   <section class="interlude" aria-hidden="true">
+    <!-- Starts as the 100KB poster frame. main.js then plays the H.264 loop,
+         or swaps in the animated WebP (data-src) only where the video cannot
+         play - so most visitors never download the 1-2MB WebP. -->
     <picture>
-      <!-- The phone file is downscaled hard enough to decode smoothly there;
-           across a desktop viewport that same file is a 2x upscale. Same
-           breakpoint as the one that drops the parallax in main.js. -->
       <source media="(min-width: 861px)" type="image/webp"
-              srcset="../assets/interlude-loop-wide.webp" />
+              data-srcset="../assets/interlude-loop-wide.webp" />
       <img class="interlude__img" id="interludeLoop" alt="" aria-hidden="true"
-           loading="lazy" decoding="async" draggable="false"
-           src="../assets/interlude-loop.webp"
-           onerror="this.onerror=null;this.src='https://d8j0ntlcm91z4.cloudfront.net/user_33Ej8t2gAxUeQ3elHCepqWYPaUg/hf_20260710_163904_221ae3f6-a183-43ca-ae18-fe8e19e72958.png'" />
+           loading="lazy" decoding="async" draggable="false" width="1280" height="720"
+           src="../assets/interlude-poster.jpg"
+           data-src="../assets/interlude-loop.webp" />
     </picture>
     <div class="interlude__bars"></div>
   </section>
@@ -1232,25 +1239,8 @@
       <p class="section-head__sub" data-reveal>Imagine și montaj pentru filmări reale, alături de videoclipuri și reclame regizate cu AI.</p>
     </div>
 
-    <h3 class="work__subhead" data-reveal>Publicitate AI</h3>
-    <div class="work__grid work__grid--feature">
-      <article class="project" data-project data-yt="e-ywKlbDZRI" tabindex="0" role="button" aria-label="Redă promo-ul AI pentru Festivalul Buna Vestire">
-        <div class="project__media">
-          <img class="project__thumb" loading="lazy" decoding="async" width="1280" height="720" alt="Festivalul Buna Vestire — spot promo generat cu AI"
-               src="https://img.youtube.com/vi/e-ywKlbDZRI/maxresdefault.jpg"
-               onerror="this.onerror=null;this.src='https://img.youtube.com/vi/e-ywKlbDZRI/hqdefault.jpg'" />
-          <span class="project__play" aria-hidden="true"></span>
-        </div>
-        <div class="project__meta">
-          <span class="project__num">01</span>
-          <h4 class="project__title">Buna Vestire</h4>
-          <span class="project__type">Festivalul Buna Vestire · Reclamă AI · Regie &amp; Montaj · 2026</span>
-        </div>
-      </article>
-    </div>
-
     <!-- ryze:start - generated by tools/build-seo.py from BRANDS in tools/service_pages.py -->
-    <h3 class="work__subhead" data-reveal>Reclame pentru social media — RYZE</h3>
+    <h3 class="work__subhead" id="ads" data-reveal>Reclame pentru social media — RYZE</h3>
     <div class="work__shorts">
       <article class="project project--short" data-project data-video="/assets/work/ryze-night-nurse.mp4" data-poster="/assets/work/ryze-night-nurse.jpg" data-short tabindex="0" role="button" aria-label="Redă Asistenta de noapte">
         <div class="project__media">
@@ -1259,7 +1249,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">02</span>
+          <span class="project__num">01</span>
           <h4 class="project__title">Asistenta de noapte</h4>
           <span class="project__type">RYZE · Reclamă AI · Animație și montaj · 2026</span>
         </div>
@@ -1272,7 +1262,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">03</span>
+          <span class="project__num">02</span>
           <h4 class="project__title">Hai să vorbim · 3D</h4>
           <span class="project__type">RYZE · Reclamă AI · Animație și montaj · 2026</span>
         </div>
@@ -1285,7 +1275,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">04</span>
+          <span class="project__num">03</span>
           <h4 class="project__title">Hai să vorbim · 2D</h4>
           <span class="project__type">RYZE · Reclamă AI · Animație și montaj · 2026</span>
         </div>
@@ -1298,7 +1288,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">05</span>
+          <span class="project__num">04</span>
           <h4 class="project__title">Șeful de echipă</h4>
           <span class="project__type">RYZE · Reclamă AI · Animație și montaj · 2026</span>
         </div>
@@ -1311,7 +1301,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">06</span>
+          <span class="project__num">05</span>
           <h4 class="project__title">Două mame epuizate</h4>
           <span class="project__type">RYZE · Reclamă AI · Animație și montaj · 2026</span>
         </div>
@@ -1324,7 +1314,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">07</span>
+          <span class="project__num">06</span>
           <h4 class="project__title">Cursă lungă</h4>
           <span class="project__type">RYZE · Reclamă AI · Animație și montaj · 2026</span>
         </div>
@@ -1337,7 +1327,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">08</span>
+          <span class="project__num">07</span>
           <h4 class="project__title">Patru săptămâni mai târziu · Hook 1</h4>
           <span class="project__type">RYZE · Reclamă AI · Animație și montaj · 2026</span>
         </div>
@@ -1350,7 +1340,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">09</span>
+          <span class="project__num">08</span>
           <h4 class="project__title">Patru săptămâni mai târziu · Hook 2</h4>
           <span class="project__type">RYZE · Reclamă AI · Animație și montaj · 2026</span>
         </div>
@@ -1363,7 +1353,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">10</span>
+          <span class="project__num">09</span>
           <h4 class="project__title">Asta nu sunt eu</h4>
           <span class="project__type">RYZE · Reclamă AI · Video AI și montaj · 2026</span>
         </div>
@@ -1376,7 +1366,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">11</span>
+          <span class="project__num">10</span>
           <h4 class="project__title">Pofta de dulce</h4>
           <span class="project__type">RYZE · Reclamă UGC · Montaj și cadre AI · 2026</span>
         </div>
@@ -1389,7 +1379,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">12</span>
+          <span class="project__num">11</span>
           <h4 class="project__title">Fața de cortizol</h4>
           <span class="project__type">RYZE · Reclamă UGC · Montaj · 2026</span>
         </div>
@@ -1402,7 +1392,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">13</span>
+          <span class="project__num">12</span>
           <h4 class="project__title">Black Friday · Hook 1</h4>
           <span class="project__type">RYZE · Reclamă UGC · Montaj · 2026</span>
         </div>
@@ -1415,7 +1405,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">14</span>
+          <span class="project__num">13</span>
           <h4 class="project__title">Black Friday · Hook 2</h4>
           <span class="project__type">RYZE · Reclamă UGC · Montaj · 2026</span>
         </div>
@@ -1428,7 +1418,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">15</span>
+          <span class="project__num">14</span>
           <h4 class="project__title">Balonare · 15s</h4>
           <span class="project__type">RYZE · Reclamă UGC · Montaj · 2026</span>
         </div>
@@ -1441,7 +1431,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">16</span>
+          <span class="project__num">15</span>
           <h4 class="project__title">Ingrediente</h4>
           <span class="project__type">RYZE · Reclamă UGC · Montaj · 2026</span>
         </div>
@@ -1454,7 +1444,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">17</span>
+          <span class="project__num">16</span>
           <h4 class="project__title">Ultima ofertă</h4>
           <span class="project__type">RYZE · Reclamă UGC · Montaj · 2026</span>
         </div>
@@ -1472,7 +1462,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">18</span>
+          <span class="project__num">17</span>
           <h4 class="project__title">Soțului meu i-a crescut părul la loc · Hook 1</h4>
           <span class="project__type">Spartan · Reclamă 100% AI · Personaje AI, video și montaj · 2026</span>
         </div>
@@ -1485,7 +1475,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">19</span>
+          <span class="project__num">18</span>
           <h4 class="project__title">Soțului meu i-a crescut părul la loc · Hook 2</h4>
           <span class="project__type">Spartan · Reclamă 100% AI · Personaje AI, video și montaj · 2026</span>
         </div>
@@ -1498,7 +1488,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">20</span>
+          <span class="project__num">19</span>
           <h4 class="project__title">Soțului meu i-a crescut părul la loc · Hook 3</h4>
           <span class="project__type">Spartan · Reclamă 100% AI · Personaje AI, video și montaj · 2026</span>
         </div>
@@ -1511,7 +1501,7 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">21</span>
+          <span class="project__num">20</span>
           <h4 class="project__title">Soțului meu i-a crescut părul la loc · Hook 4</h4>
           <span class="project__type">Spartan · Reclamă 100% AI · Personaje AI, video și montaj · 2026</span>
         </div>
@@ -1524,13 +1514,30 @@
           <span class="project__play" aria-hidden="true"></span>
         </div>
         <div class="project__meta">
-          <span class="project__num">22</span>
+          <span class="project__num">21</span>
           <h4 class="project__title">Soțului meu i-a crescut părul la loc · Hook 5</h4>
           <span class="project__type">Spartan · Reclamă 100% AI · Personaje AI, video și montaj · 2026</span>
         </div>
       </article>
     </div>
     <!-- spartan:end -->
+
+    <h3 class="work__subhead" data-reveal>Publicitate AI</h3>
+    <div class="work__grid work__grid--feature">
+      <article class="project" data-project data-yt="e-ywKlbDZRI" tabindex="0" role="button" aria-label="Redă promo-ul AI pentru Festivalul Buna Vestire">
+        <div class="project__media">
+          <img class="project__thumb" loading="lazy" decoding="async" width="1280" height="720" alt="Festivalul Buna Vestire — spot promo generat cu AI"
+               src="https://img.youtube.com/vi/e-ywKlbDZRI/maxresdefault.jpg"
+               onerror="this.onerror=null;this.src='https://img.youtube.com/vi/e-ywKlbDZRI/hqdefault.jpg'" />
+          <span class="project__play" aria-hidden="true"></span>
+        </div>
+        <div class="project__meta">
+          <span class="project__num">22</span>
+          <h4 class="project__title">Buna Vestire</h4>
+          <span class="project__type">Festivalul Buna Vestire · Reclamă AI · Regie &amp; Montaj · 2026</span>
+        </div>
+      </article>
+    </div>
 
     <h3 class="work__subhead" data-reveal>Videoclipuri AI</h3>
     <div class="work__grid">
@@ -1830,8 +1837,13 @@
   <!-- ============ ABOUT ============ -->
   <section class="about" id="about">
     <div class="about__portrait">
-      <img src="https://d8j0ntlcm91z4.cloudfront.net/user_33Ej8t2gAxUeQ3elHCepqWYPaUg/hf_20260817_090603_1f6eae0e-b231-42ad-9d73-283a0f8363c2.png"
-           alt="Vlad Grigorov verificând un cadru pe platou, în amurg" id="aboutPortrait" />
+      <picture>
+        <source type="image/avif" sizes="(max-width: 860px) 200vw, 90vw" srcset="/assets/img/about-800.avif 800w, /assets/img/about-1280.avif 1280w, /assets/img/about-2048.avif 2048w" />
+        <source type="image/webp" sizes="(max-width: 860px) 200vw, 90vw" srcset="/assets/img/about-800.webp 800w, /assets/img/about-1280.webp 1280w, /assets/img/about-2048.webp 2048w" />
+        <img sizes="(max-width: 860px) 200vw, 90vw" srcset="/assets/img/about-800.jpg 800w, /assets/img/about-1280.jpg 1280w, /assets/img/about-2048.jpg 2048w" src="/assets/img/about-1280.jpg"
+             width="2048" height="1152" loading="lazy" decoding="async"
+             alt="Vlad Grigorov verificând un cadru pe platou, în amurg" id="aboutPortrait" />
+      </picture>
       <div class="about__portrait-wash"></div>
     </div>
     <div class="about__body">
@@ -1881,10 +1893,13 @@
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
-<script src="../js/main.js"></script>
+<!-- GSAP 3.12.5 and Lenis 1.0.42, served from this domain: two fewer
+     connections to open before anything can animate, which is most of the
+     wait on a slow mobile network. -->
+<script src="../js/vendor/gsap.min.js" defer></script>
+<script src="../js/vendor/ScrollTrigger.min.js" defer></script>
+<script src="../js/vendor/lenis.min.js" defer></script>
+<script src="../js/main.js" defer></script>
 
 </body>
 </html>

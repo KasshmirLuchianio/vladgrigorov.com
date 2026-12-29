@@ -26,8 +26,8 @@ import service_pages
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://www.vladgrigorov.com"
-HERO = ("https://d8j0ntlcm91z4.cloudfront.net/user_33Ej8t2gAxUeQ3elHCepqWYPaUg/"
-        "hf_20260817_085751_3d36c25d-57e4-4869-bfc2-2057a5cad5e8.png")
+# The hero still, self-hosted (built by .github/workflows/build-site-images.yml).
+HERO = SITE + "/assets/img/hero-2048.jpg"
 
 # YouTube ids he is credited as directing, as opposed to the live-action videos
 # where the page credits him with cinematography and editing only. Getting this
