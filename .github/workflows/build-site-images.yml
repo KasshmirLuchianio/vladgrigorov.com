@@ -45,8 +45,8 @@ jobs:
               # hero: full-bleed; on a portrait phone object-fit: cover is
               # driven by the height, so the large widths matter there too.
               "hero":  ("/tmp/hero.png",  [828, 1280, 1920, 2560]),
-              # about: a 4:5 column, at most ~45vw on desktop
-              "about": ("/tmp/about.png", [480, 800, 1200]),
+              # about: a 4:5 crop of a 16:9 frame, so cover is height-driven: full width needed on retina
+              "about": ("/tmp/about.png", [800, 1280, 2048]),
           }
           for name, (src, widths) in JOBS.items():
               im = Image.open(src).convert("RGB")
