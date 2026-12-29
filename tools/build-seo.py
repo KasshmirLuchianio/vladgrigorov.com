@@ -233,9 +233,7 @@ def person(cfg):
             }
             for name, desc in cfg["services"]
         ],
-        # Only profiles that are Vlad himself. The @andreeavaleriareal TikTok is a
-        # virtual persona he operates, not another account belonging to him, so it
-        # is linked from the page but deliberately kept out of sameAs.
+        # Only profiles that are Vlad himself.
         "sameAs": [
             "https://www.youtube.com/@vladgrigorow",
             "https://www.linkedin.com/in/vlad-grigorov/",
