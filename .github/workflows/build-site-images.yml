@@ -1,0 +1,75 @@
+name: Build responsive site images
+
+# The hero and the About portrait were 2K PNGs served from Higgsfield's CDN:
+# 3MB+ each, on a second origin, with the hero as the first thing anyone sees.
+# This makes AVIF, WebP and JPEG versions at several widths that the site
+# serves from its own domain through <picture>/srcset, so a phone on 4G takes
+# a few hundred KB instead of the full PNG. Same pixels, same crop: the page
+# keeps object-fit/object-position exactly as before.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-site-images.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Install Pillow
+        run: |
+          python3 -m pip install --quiet --upgrade "pillow>=11.3"
+          python3 -c "from PIL import features; print('avif:', features.check('avif'), 'webp:', features.check('webp'))"
+
+      - name: Download sources
+        run: |
+          B=https://d8j0ntlcm91z4.cloudfront.net/user_33Ej8t2gAxUeQ3elHCepqWYPaUg
+          curl -fL --retry 3 -o /tmp/hero.png  "$B/hf_20260817_085751_3d36c25d-57e4-4869-bfc2-2057a5cad5e8.png"
+          curl -fL --retry 3 -o /tmp/about.png "$B/hf_20260817_090603_1f6eae0e-b231-42ad-9d73-283a0f8363c2.png"
+          ls -la /tmp/hero.png /tmp/about.png
+
+      - name: Encode
+        run: |
+          mkdir -p assets/img
+          python3 - <<'EOF'
+          from PIL import Image, features
+          import os
+          AVIF = features.check("avif")
+          JOBS = {
+              # hero: full-bleed; on a portrait phone object-fit: cover is
+              # driven by the height, so the large widths matter there too.
+              "hero":  ("/tmp/hero.png",  [828, 1280, 1920, 2560]),
+              # about: a 4:5 column, at most ~45vw on desktop
+              "about": ("/tmp/about.png", [480, 800, 1200]),
+          }
+          for name, (src, widths) in JOBS.items():
+              im = Image.open(src).convert("RGB")
+              W, H = im.size
+              print(f"{name}: source {W}x{H}, {os.path.getsize(src)} bytes")
+              for w in sorted(set(min(w, W) for w in widths)):
+                  h = round(H * w / W)
+                  r = im if w == W else im.resize((w, h), Image.LANCZOS)
+                  base = f"assets/img/{name}-{w}"
+                  r.save(base + ".jpg", "JPEG", quality=82, optimize=True, progressive=True)
+                  r.save(base + ".webp", "WEBP", quality=80, method=6)
+                  if AVIF:
+                      r.save(base + ".avif", "AVIF", quality=60, speed=4)
+                  sizes = {ext: os.path.getsize(base + ext) for ext in (".jpg", ".webp", ".avif") if os.path.exists(base + ext)}
+                  print(f"  {w}x{h}: {sizes}")
+          EOF
+          ls -la assets/img
+
+      - name: Commit result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/img
+          git diff --cached --quiet && { echo "nothing changed"; exit 0; }
+          git commit -m "Build responsive hero and About images (CI)"
+          git push
